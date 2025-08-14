@@ -1,0 +1,45 @@
+[package]
+name = "valence-crypto-utils"
+authors = ["Timewave Labs"]
+edition = "2024"
+license = "Apache-2.0"
+version = "0.1.0"
+categories = ["cryptography", "cryptography::cryptocurrencies"]
+keywords = ["crypto", "ecdsa"]
+description = "A collection of crypto utilities for the Valence ecosystem."
+repository = "https://github.com/timewave-computer/valence-crypto-utils"
+
+[dependencies]
+anyhow = { version = "1.0.83", default-features = false }
+const-hex = { version = "1.14.1", default-features = false, features = [
+  "alloc",
+  "core-error",
+] }
+k256 = { version = "0.13.4", default-features = false, features = [
+  "alloc",
+  "ecdsa",
+  "serde",
+] }
+serde = { version = "1.0.219", default-features = false, features = [
+  "alloc",
+  "derive",
+] }
+serde_json = { version = "1.0.140", default-features = false, features = [
+  "alloc",
+] }
+serde_json_canonicalizer = { version = "0.3.1", optional = true }
+sha2 = { version = "0.10.9", default-features = false, optional = true }
+
+[dev-dependencies]
+proptest = "1.6.0"
+rand = "0.8.5"
+
+[features]
+default = ["std"]
+std = [
+  "anyhow/default",
+  "k256/default",
+  "serde_json_canonicalizer",
+  "sha2",
+  "sha2/default",
+]
