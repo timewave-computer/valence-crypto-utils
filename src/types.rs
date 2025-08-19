@@ -1,6 +1,9 @@
 use core::{fmt, str::FromStr};
 
-use alloc::{string::String, vec::Vec};
+use alloc::{
+    string::{String, ToString},
+    vec::Vec,
+};
 use k256::ecdsa::SigningKey;
 use serde::{Deserialize, Serialize};
 
@@ -31,6 +34,11 @@ impl Signer {
             Signer::SecretEccNistP256(secret) => secret.verifying_key().to_sec1_bytes().to_vec(),
         }
     }
+
+    /// Writes the serialized instance as environment variable into the formatter.
+    pub fn to_env(&self) -> String {
+        SignerEnv::from(self).to_string()
+    }
 }
 
 impl From<&Signer> for SignerEnv {
@@ -48,9 +56,16 @@ impl From<&Signer> for SignerEnv {
 
 impl fmt::Display for Signer {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let env = SignerEnv::from(self);
+        use Signer::*;
 
-        write!(f, "{env}")
+        match self {
+            SecretEccNistP256(secret) => {
+                let public = secret.verifying_key().to_sec1_bytes();
+                let public = const_hex::encode(public);
+
+                write!(f, "EccNistP256({public})")
+            }
+        }
     }
 }
 
@@ -122,7 +137,7 @@ mod tests {
         let public = signer.to_public();
 
         unsafe {
-            env::set_var(Signer::ENV, signer.to_string());
+            env::set_var(Signer::ENV, signer.to_env());
         }
 
         let deserialized = Signer::try_from_env().unwrap().to_public();
